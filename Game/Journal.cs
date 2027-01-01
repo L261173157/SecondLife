@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 using SecondLife;
 
@@ -44,17 +45,25 @@ public partial class Town
         static string At(long t)=>$"第{t/World.Day+1}日 {t%World.Day/150:00}时";
         if(section==0)
         {
-            lines.Add($"今日粮价  {world.Price} 文一份     商路  {(world.OpenRoute?"通行":"封关")}");
+            lines.Add($"今日粮价  {world.Price} 文一份     商路  {(world.AtWar?"交战":world.OpenRoute?"通行":"封关")}");
             var council=world.LocalCouncil;
             string term=council.LimitedTerm && council.Head>=0?$" · 任满于{At(council.TermEnd)}":"";
-            lines.Add($"主事  {(council.Head<0?"空缺":world.People[council.Head].Name)}{term}");
+            string late=council.Claim>=0?world.People.FirstOrDefault(p=>p.Identity==council.Claim)?.Name??"先主":"";
+            lines.Add($"主事  {(council.Head<0?(late==""?"空缺":late+"身故，待成年子女承任"):world.People[council.Head].Name)}{term}");
             lines.Add($"承任制度  {(council.Hereditary?"身故后成年子女可自愿承任，推举优先":"由议事推举")}");
             if(world.GranaryBooks.LastOrDefault() is {} book)
                 lines.Add($"常平仓 · 第{book.Day+1}日  收 {book.Bought}  粜 {book.Sold}  损耗 {book.Lost}  余粮 {book.Stock}  库钱 {book.Fund} 文");
+            if(!world.Warehouse.TryGetValue("茶",out int tea)) tea=0;
+            long today=world.Seconds/World.Day;
+            string wares=world.Sold.Count==0?"":$"  卖货 {string.Join(" ",world.Sold.Select(s=>$"{s.Key}{s.Value}"))}（每日{string.Join("、",World.Wares.Select(w=>$"{w.Key}{w.Value.Quota}件"))}）";
+            if(world.Ledger.Any(l=>l.Item is "茶脚" or "喝茶" or "粜粮" or "工赈") || tea>0 || world.LocalCouncil.Fund>0 || wares!="")
+                lines.Add($"渡口货栈  存茶 {tea} 担  本日茶 {world.Ledger.Count(l=>l.Item=="喝茶" && l.Second/World.Day==today)} 盏  粜粮 {world.Provision} 份{wares}  外埠货款 {world.Abroad} 文    公仓谷 {world.Warehouse.GetValueOrDefault("谷物")} 担  库钱 {council.Fund} 文  工赈 {world.Hired} 人");
             foreach(var m in world.Motions.Where(m=>m.Region=="清溪").TakeLast(16).Reverse())
                 lines.Add($"{At(m.Time)}   {m.Subject}    {m.Votes}/{m.Eligible} 人");
+            foreach(var b in world.Battles.TakeLast(8).Reverse())
+                lines.Add($"{At(b.Time)}   {b.Outcome}    在乡民勇 {b.TownHost} 对邻县 {b.CountyHost}");
             foreach(var b in world.Buildings)
-                lines.Add($"{Streets.Names[b.Site]} · {b.Kind}    {(b.Complete?"已建成":$"施工 {b.Progress}/4")}");
+                lines.Add($"{Streets.Names[b.Site]} · {b.Kind}    {(b.Proprietor<0?"无主，可出资承接":b.Complete?(b.Wear>=100?"待修":"已建成"):$"施工 {b.Progress}/4")}");
         }
         if(section==1)
             foreach(var p in world.Diary.Where(p=>p.Life==world.Generation).Reverse())

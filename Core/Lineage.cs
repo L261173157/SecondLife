@@ -81,15 +81,27 @@ public sealed partial class World
         Revision++;
     }
 
-    private void Inherit(int index)
+    // A death in the town or in the ranks. Every fallen soldier is buried at the public charge, whatever he had.
+    private void Inherit(int index,bool fallen=false)
     {
         var dead=People[index];
         dead.Alive=false;
+        // The public burial ground: one who dies too poor to be buried is coffined at his council's expense,
+        // three coins to whichever carpenter is in town, or to one beyond the river if there is none.
+        var council=dead.Place<CountyPlace ? LocalCouncil : CountyCouncil;
+        if((fallen || dead.Cash<Alms) && council.Fund>=Burial)
+        {
+            int carpenter=Enumerable.Range(0,People.Length).FirstOrDefault(j=>j!=index && People[j].Alive && !People[j].Retired &&
+                People[j].Place>=0 && People[j].Trade=="木匠" && RegionOf(council,People[j]),-1);
+            council.Fund-=Burial;
+            if(carpenter>=0) People[carpenter].Cash+=Burial; else Abroad+=Burial;
+            Ledger.Add(new(Ledger.Count+1,Seconds,ReferenceEquals(council,LocalCouncil)?-3:-6,carpenter>=0?carpenter:-4,Burial,"漏泽园"));
+        }
         DeliverFlour();
         var heirs=Enumerable.Range(0,People.Length).Where(j=>People[j].Alive && !People[j].Retired &&
             (People[j].ParentIdentity==dead.Identity || People[j].OtherParent==dead.Identity)).ToArray();
-        if(heirs.Length>0)
-            foreach(var site in Buildings.Where(b=>b.Proprietor==index)) site.Proprietor=heirs[0];
+        // The first heir takes every house; without an heir they stand vacant until someone pays to take one over.
+        foreach(var site in Buildings.Where(b=>b.Proprietor==index)) site.Proprietor=heirs.FirstOrDefault(-1);
         for(int n=0;n<heirs.Length;n++)
         {
             var recipient=People[heirs[n]];

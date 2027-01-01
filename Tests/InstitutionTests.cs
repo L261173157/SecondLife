@@ -71,10 +71,21 @@ internal static class InstitutionTests
         w.Warehouse["谷物"]=1;
         w.Advance(150);
         Check(mill.Wear==100 && w.Ledger.Count==0,"repair without stock");
-        w.Warehouse["木板"]=1;w.Warehouse["石料"]=1;
+        w.People[2].Stock["木板"]=1;w.People[2].Stock["石料"]=1;
         w.Advance(300);
         Check(w.Production.Any(x=>x.Product=="饼") && mill.Wear==2 && mill.Flour==1 && w.People[1].Cash==90 &&
             w.People[2].Cash==108 && w.People[4].Cash==102 && w.Warehouse["面粉"]==0,"industry chain");
-        Console.WriteLine("PASS: independent councils, embargo, trade treaty, customs milling chain, term expiry and grain reserves");
+        // The granary's grain goes to the county only by the council's leave, which can be taken back.
+        for(int i=0;i<300;i++) w.People[i].Partner=i<250?1:251;
+        w.Seconds-=w.Seconds%World.Day;
+        Vote("推举","推举");
+        Check(w.LocalCouncil.Head==1,"a head for the vote");
+        w.Seconds-=w.Seconds%World.Day;
+        Vote("粜公粮","劳作");
+        Check(w.LocalCouncil.GrainTrade && !w.CountyCouncil.GrainTrade,"grain sale voted");
+        w.Seconds-=w.Seconds%World.Day;
+        Vote("停粜公粮","劳作");
+        Check(!w.LocalCouncil.GrainTrade && !w.CountyCouncil.GrainTrade,"grain sale withdrawn");
+        Console.WriteLine("PASS: independent councils, embargo, trade treaty, customs milling chain, term expiry, grain reserves and sale");
     }
 }

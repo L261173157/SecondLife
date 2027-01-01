@@ -2,7 +2,10 @@ using SecondLife;
 using System.Text.Json;
 
 if(args.Length==1 && args[0]=="--year") { YearTests.Run(); return; }
+if(args.Length==2 && args[0]=="--economy") { EconomyTests.Run(int.Parse(args[1])); return; }
 if(args.Length==4 && args[0]=="--live") { await Live.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3])); return; }
+if(args.Length==4 && args[0]=="--live-plans") { await Live.Plans(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3])); return; }
+if(args.Length==4 && args[0]=="--live-genesis") { await Live.Genesis(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3])); return; }
 void Check(bool ok, string message)
 {
     if (!ok) throw new Exception(message);
@@ -228,12 +231,46 @@ try
     Console.WriteLine($"PASS: {generated.People.Length} living, {history.Transfers.Count} transfers, 130 episodes, private memory, restart");
 }
 finally { File.Delete(file); }
+// A small model fences its JSON and genesis has to read it all the same; with structured output on,
+// every request for a record carries that record's own shape.
+Check(HttpBrain.FirstObject("```json\n{\"a\":1}\n```")=="{\"a\":1}" && HttpBrain.FirstObject("好的：{\"a\":\"}{\\\"\":1} 以上。")=="{\"a\":\"}{\\\"\":1}" &&
+    HttpBrain.FirstObject("{\"a\":[1,2]") is null && HttpBrain.FirstObject("没有") is null,"first object in a reply");
+var fencer=new Fencer();
+using var fenced=new HttpClient(fencer);
+string[] files=[Path.GetTempFileName(),Path.GetTempFileName(),Path.GetTempFileName()];
+try
+{
+    using var plainStore=new Store(files[0]);
+    var town=await plainStore.CreateTown(321,30,new HttpBrain(fenced,new Uri("https://example.invalid/v1/chat/completions"),"mock",false),_=>{},default);
+    Check(town.Origins!.Events.Count==130 && town.Origins.Region!.Families==110 && fencer.Shaped==0,"fenced genesis");
+    fencer.Reset();
+    using var shapedStore=new Store(files[1]);
+    var bound=await shapedStore.CreateTown(321,30,new HttpBrain(fenced,new Uri("https://example.invalid/v1/chat/completions"),"mock",false,
+        constrained:true),_=>{},default);
+    Check(bound.Origins!.Region!.Families==110 && fencer.Shaped==132 && fencer.WellShaped && fencer.Plain && fencer.Hot==132,"shaped genesis");
+    // A reply that repeats until it is cut off, or a map with too few trades, is asked for again in other
+    // words; a trade named twice is kept once.
+    fencer.Reset(); fencer.Loop=2; fencer.Duplicates=true; fencer.Short=true;
+    using var loopedStore=new Store(files[2]);
+    var looped=await loopedStore.CreateTown(321,30,new HttpBrain(fenced,new Uri("https://example.invalid/v1/chat/completions"),"mock",false,
+        constrained:true),_=>{},default);
+    Check(looped.Origins!.Events.Count==130 && looped.Origins.Region!.Trades.Length==4 && fencer.Shaped==135 && fencer.Looped==2 &&
+        looped.Origins.Events.All(e=>e.Story.Event=="修船"),"repeated reply asked again");
+}
+finally { foreach(string scratch in files) File.Delete(scratch); }
+Console.WriteLine("PASS: fenced JSON read, genesis requests carry their shape, repeated replies asked again");
 LifeTests.Run();
 EvolutionTests.Run();
 UpgradeTests.Run();
 SocietyTests.Run();
 InstitutionTests.Run();
 SuccessionTests.Run();
+GovernanceTests.Run();
+ConflictTests.Run();
+IndustryTests.Run();
+TeaTests.Run();
+InventionTests.Run();
+OffersTests.Run();
 class Offline : IBrain
 {
     public Task<Decision> Decide(Request job,Resident actor,CancellationToken token) => throw new HttpRequestException();
@@ -274,6 +311,61 @@ class Gate : IBrain
             fail=false;
         }
         pending.Clear();
+    }
+}
+
+// A chat-completions model that fences its JSON unless the request names a shape, and checks that shape.
+class Fencer : HttpMessageHandler
+{
+    public int Shaped;
+    public bool WellShaped=true,Plain=true,Duplicates,Short;
+    public int ShortGiven;
+    // How many times to answer a story with a reply that repeats until it is cut off, and how many were given.
+    public int Loop,Looped;
+    public int Hot;
+    public void Reset() { Shaped=0; Hot=0; ShortGiven=0; }
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token)
+    {
+        using var json=JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+        var root=json.RootElement;
+        string asked=root.GetProperty("messages")[1].GetProperty("content").GetString()!;
+        // Chinese reaches the model as Chinese: escaped, a small model copies the escapes and loses its way.
+        Plain&=!asked.Contains("\\u");
+        using var prompt=JsonDocument.Parse(asked);
+        bool region=prompt.RootElement.ValueKind==JsonValueKind.Number;
+        JsonElement family=default;
+        bool story=!region && prompt.RootElement.TryGetProperty("Family",out family);
+        string[] keys=region ? ["Terrain","Street","County","Route","Product","Trades","Families","Wealth"] :
+            story ? ["Event","Response","Family","Loan","Repayment"] : ["Text","Child"];
+        object data=region ? new Region("山间河谷","东街","邻县","水路","茶",Short && ShortGiven++==0 ? ["船家","木匠","农户"] :
+            Duplicates ? ["船家","船家","茶商","木匠","农户"] : ["船家","茶商","木匠","农户"],110,3000) :
+            story ? new Episode("修船","请木匠帮忙",family.GetInt32(),family.GetInt32()%7==0?87:0,family.GetInt32()%7==0?12:0) :
+            new LifeStory("自幼在渡口长大");
+        string content=JsonSerializer.Serialize(data);
+        if(root.TryGetProperty("response_format",out var format))
+        {
+            var schema=format.GetProperty("json_schema").GetProperty("schema");
+            var properties=schema.GetProperty("properties");
+            Shaped++;
+            // A field's limit from its record travels with the shape.
+            WellShaped&=schema.GetProperty("required").EnumerateArray().Select(r=>r.GetString()).ToHashSet().SetEquals(keys) &&
+                properties.EnumerateObject().Select(p=>p.Name).ToHashSet().SetEquals(keys) &&
+                !schema.GetProperty("additionalProperties").GetBoolean() && format.GetProperty("type").GetString()=="json_schema" &&
+                (region ? properties.GetProperty("Terrain").GetProperty("maxLength").GetInt32()==12 &&
+                    properties.GetProperty("Trades").GetProperty("minItems").GetInt32()==4 && properties.GetProperty("Trades").GetProperty("maxItems").GetInt32()==20 :
+                story ? properties.GetProperty("Response").GetProperty("maxLength").GetInt32()==60 :
+                properties.GetProperty("Text").GetProperty("maxLength").GetInt32()==100) &&
+                (region ? properties.GetProperty("Trades").GetProperty("type").GetString()=="array" :
+                story || properties.GetProperty("Child").GetProperty("anyOf")[1].GetProperty("type").GetString()=="null");
+        }
+        else content="```json\n"+content+"\n```";
+        Hot+=root.TryGetProperty("temperature",out var heat) && heat.GetDouble()>.5 ? 1 : 0;
+        if(story && Looped<Loop)
+        {
+            Looped++;
+            content="{\"Event\":\"租期为第12年。\"+\"租期为第12年。";
+        }
+        return new HttpResponseMessage {Content=new StringContent(JsonSerializer.Serialize(new {choices=new[]{new {message=new {content}}}}))};
     }
 }
 

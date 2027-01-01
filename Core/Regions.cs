@@ -9,11 +9,12 @@ public sealed partial class World
 {
     public const int CountyPlace=8;
     public List<Move> Moves { get; init; }=[];
+    // Nobody settles elsewhere while carrying another's goods.
     public bool Relocate(int i,bool outward)
     {
-        if(Failure!=null || Deceased || (uint)i>=People.Length || !Local(i) ||
+        if(Failure!=null || Deceased || (uint)i>=People.Length || !Local(i) || Cargo(i)!=null ||
            People[i].Place!=(outward?0:CountyPlace) || People[i].AgeDays<16*YearDays ||
-           Origins?.County.LastOrDefault()?.Trading==false || Queue.Any(j=>j.Actor==i)) return false;
+           Origins?.County.LastOrDefault()?.Trading==false || AtWar || Queue.Any(j=>j.Actor==i)) return false;
         Moves.Add(new(i,Seconds,outward?CountyPlace:0,Seconds+300));
         People[i].Place=-1;
         People[i].Doing="迁居途中";
@@ -34,7 +35,7 @@ public sealed partial class World
                 move.To==0?"返回清溪":"迁往"+(Origins?.Region?.County??"邻县")));
             Revision++;
         }
-        if(Seconds%Day==0) Exported=0;
+        if(Seconds%Day==0) { Exported=Provision=Hired=0; Sold.Clear(); }
         if(Seconds%150!=0) return;
         foreach(var f in Freight.Where(f=>f.Delivered!=null))
         {

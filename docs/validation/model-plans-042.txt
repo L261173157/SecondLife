@@ -1,0 +1,41 @@
+# 真实模型行动普查，2026-12-22，Apple M5，Qwen2.5-1.5B-Instruct Q4_K_M，llama.cpp 8 路，300 人，20 个游戏日，无窗口
+# 命令：SL_LIVE_MODE=plans SL_LIVE_SIZE=300 caffeinate -is ./Tests/LocalModel.command 20 0
+# 注：两行「劳作」是同一行动，合计 2,593。普查的计数器当时没有加锁，开跑时两条回答同时落账，产生了重复条目，规划的时延样本也少了 2 个。统计器已加锁，以下原始输出保持原样。
+day=1 第 2 日  00时00分 plans=600 tea=4 cups=0 runs=40 sold=0 hired=0 fund=260 alive=300 meals=5/6/14 elapsed=145s
+day=2 第 3 日  00时00分 plans=1200 tea=21 cups=0 runs=80 sold=0 hired=0 fund=220 alive=300 meals=5/6/14 elapsed=305s
+day=3 第 4 日  00时00分 plans=1800 tea=0 cups=0 runs=120 sold=0 hired=0 fund=180 alive=300 meals=5/7/13 elapsed=474s
+day=4 第 5 日  00时00分 plans=2400 tea=15 cups=0 runs=160 sold=0 hired=0 fund=140 alive=300 meals=4/7/12 elapsed=658s
+day=5 第 6 日  00时00分 plans=3000 tea=0 cups=0 runs=200 sold=0 hired=0 fund=100 alive=300 meals=4/7/12 elapsed=864s
+day=6 第 7 日  00时00分 plans=3600 tea=30 cups=0 runs=240 sold=0 hired=0 fund=60 alive=300 meals=4/8/11 elapsed=1080s
+day=7 第 8 日  00时00分 plans=4200 tea=36 cups=0 runs=280 sold=0 hired=0 fund=20 alive=300 meals=3/9/11 elapsed=1317s
+day=8 第 9 日  00时00分 plans=4800 tea=43 cups=0 runs=320 sold=0 hired=0 fund=0 alive=300 meals=3/9/11 elapsed=1573s
+day=9 第 10 日  00时00分 plans=5400 tea=40 cups=0 runs=360 sold=0 hired=0 fund=0 alive=300 meals=3/9/11 elapsed=1838s
+day=10 第 11 日  00时00分 plans=6000 tea=52 cups=0 runs=400 sold=0 hired=0 fund=0 alive=300 meals=2/10/11 elapsed=2113s
+day=11 第 12 日  00时00分 plans=6600 tea=59 cups=0 runs=440 sold=0 hired=0 fund=0 alive=300 meals=2/10/11 elapsed=2394s
+day=12 第 13 日  00时00分 plans=7200 tea=89 cups=0 runs=480 sold=0 hired=0 fund=0 alive=300 meals=2/11/11 elapsed=2687s
+day=13 第 14 日  00时00分 plans=7800 tea=119 cups=0 runs=520 sold=0 hired=0 fund=0 alive=300 meals=2/11/11 elapsed=2987s
+day=14 第 15 日  00时00分 plans=8400 tea=156 cups=0 runs=560 sold=0 hired=0 fund=0 alive=300 meals=2/11/11 elapsed=3300s
+day=15 第 16 日  00时00分 plans=9000 tea=181 cups=0 runs=600 sold=0 hired=0 fund=0 alive=300 meals=2/11/11 elapsed=3624s
+day=16 第 17 日  00时00分 plans=9600 tea=211 cups=0 runs=640 sold=0 hired=0 fund=0 alive=300 meals=1/11/11 elapsed=3951s
+day=17 第 18 日  00时00分 plans=10200 tea=231 cups=0 runs=680 sold=0 hired=0 fund=0 alive=300 meals=1/11/11 elapsed=4273s
+day=18 第 19 日  00时00分 plans=10800 tea=257 cups=0 runs=720 sold=0 hired=0 fund=0 alive=300 meals=1/11/11 elapsed=4605s
+day=19 第 20 日  00时00分 plans=11400 tea=287 cups=0 runs=760 sold=0 hired=0 fund=0 alive=300 meals=0/11/11 elapsed=4935s
+day=20 第 21 日  00时00分 plans=12000 tea=317 cups=0 runs=800 sold=0 hired=0 fund=0 alive=300 meals=0/11/11 elapsed=5267s
+REJECTED 0
+LATENCY 反思 n=5990 p50=2666 p95=4333 max=5872 ms
+LATENCY 规划 n=5997 p50=4194 p95=6377 max=7720 ms
+ACTION 劳作 n=2592 cash=92 meals=9.0 trades=木匠523,农户506,织工381,绣娘365,脚夫298,船家295,茶商224
+ACTION 经营茶铺 n=2065 cash=47 meals=9.0 trades=掌柜740,茶商402,绣娘315,织工269,木匠177,农户146,脚夫14,船家3
+ACTION 运货 n=801 cash=82 meals=5.0 trades=船家418,脚夫383
+ACTION 应募 n=279 cash=12 meals=7.0 trades=脚夫44,农户44,船家43,茶商42,织工39,绣娘38,木匠29
+ACTION 从军 n=230 cash=18 meals=9.0 trades=茶商92,织工48,农户44,木匠27,绣娘19
+ACTION 传话 n=19 cash=20 meals=10.0 trades=织工19
+ACTION 设常平仓 n=5 cash=29 meals=7.0 trades=木匠4,织工1
+ACTION 筹建铺面 n=2 cash=100 meals=7.0 trades=绣娘1,织工1
+ACTION 筹建水磨 n=2 cash=100 meals=7.0 trades=绣娘1,织工1
+ACTION 劳作 n=1 cash=100 meals=6.0 trades=脚夫1
+ACTION 粜粮 n=1 cash=12 meals=14.0 trades=织工1
+ACTION 停业 n=1 cash=100 meals=7.0 trades=绣娘1
+ACTION 买粮 n=1 cash=124 meals=1.0 trades=船家1
+PLANS 5999
+DONE n=300 days=20 tasks=12000 elapsed=5267.2s

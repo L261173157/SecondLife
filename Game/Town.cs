@@ -139,7 +139,7 @@ public partial class Town : Node2D
         }
         var counter=new RequestCounter(int.TryParse(System.Environment.GetEnvironmentVariable("SL_MAX_REQUESTS"),out var cap)
             ? Math.Max(0,cap) : 20);
-        BeginEndurance(endpoint,seed);
+        if(!BeginEndurance(endpoint,seed)) return;
         brain = fixture ? new FixtureBrain() : new HttpBrain(http,endpoint,model!,endpoint.AbsolutePath.EndsWith("/api/generate"),budget,counter,System.Environment.GetEnvironmentVariable("SL_JSON_SCHEMA")=="1");
         store = new Store(smoke || marketTest || Array.Exists(OS.GetCmdlineUserArgs(), x=>x=="--memory") ? ":memory:" : ProjectSettings.GlobalizePath(seed!=null ? $"user://history-{seed}.db" : fixture ? "user://demo.db" : "user://town.db"));
 
@@ -198,7 +198,8 @@ public partial class Town : Node2D
         if (seed is int keySeed && loaded==null)
         {
             int age=int.TryParse(System.Environment.GetEnvironmentVariable("SL_START_AGE"),out var start) ? start : 18;
-            var generator=new HttpBrain(http,endpoint,model!,endpoint.AbsolutePath.EndsWith("/api/generate"),creationBudget,counter);
+            var generator=new HttpBrain(http,endpoint,model!,endpoint.AbsolutePath.EndsWith("/api/generate"),creationBudget,counter,
+                System.Environment.GetEnvironmentVariable("SL_JSON_SCHEMA")=="1");
             create=()=>{
                 var watch=System.Diagnostics.Stopwatch.StartNew();
                 int first=-1;
@@ -291,10 +292,11 @@ public partial class Town : Node2D
     {
         if(world==null) return;
         if(closing) return;
-        world.Pump(brain,capacity);
-        if(endurance>0 && RecordEndurance()) return;
+        bool clocked=endurance==0 || AwaitDisplay();
+        if(clocked) world.Pump(brain,capacity);
+        if(endurance>0 && clocked && RecordEndurance()) return;
         long tick=world.Seconds/5;
-        if(endurance==0 || world.Seconds<endurance) world.Advance(delta);
+        if(endurance==0 || clocked && world.Seconds<endurance) world.Advance(delta);
         if(world.Seconds/5!=tick || positions.Count==0) LayoutTown();
         refresh -= delta;
         if (refresh <= 0)
@@ -423,14 +425,26 @@ public partial class Town : Node2D
 
     public override async void _Notification(int what)
     {
+        if(endurance>0 && (what==NotificationApplicationFocusIn || what==NotificationApplicationFocusOut))
+        {
+            long second=world==null ? -1 : world.Seconds;
+            GD.Print(FormattableString.Invariant($"SOAK_FOCUS in={what==NotificationApplicationFocusIn} second={second} active={soakClock.Elapsed.TotalSeconds:F2}"));
+            return;
+        }
         if(what!=NotificationWMCloseRequest || !IsInsideTree() || closing) return;
         if(endurance>0) GD.Print($"SOAK_CLOSE second={world.Seconds}");
+        // A soak closed before its marker is a failed run; ordinary play quits cleanly.
+        await StopAndQuit(endurance==0);
+    }
+    private bool closing;
+    // Audio stops first and gets a moment to release playbacks before the process ends.
+    private async Task StopAndQuit(bool ok)
+    {
         closing=true;
         sound.Silence();
         await ToSignal(GetTree().CreateTimer(.18), SceneTreeTimer.SignalName.Timeout);
-        if(IsInsideTree()) GetTree().Quit();
+        if(IsInsideTree()) GetTree().Quit(ok?0:1);
     }
-    private bool closing;
 
     public override void _ExitTree()
     {

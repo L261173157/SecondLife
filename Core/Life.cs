@@ -176,6 +176,9 @@ public sealed partial class World
                 goal=CivicGoal(r.Plan)??goal;
                 if(r.Plan=="试制") goal=7;
                 if(r.Plan=="施工") goal=Buildings.FirstOrDefault(b=>!b.Complete)?.Site??goal;
+                if(r.Plan=="停业") goal=Buildings.FirstOrDefault(b=>b.Proprietor==i)?.Site??goal;
+            // A tea keeper with an empty canister and the coin for a lot calls at the post on his way.
+            if(r.Plan=="经营茶铺" && r.Stock.GetValueOrDefault("茶")==0 && Warehouse.GetValueOrDefault("茶")>0 && r.Cash>=TeaIn) goal=0;
             }
             if(r.Plan=="迁居") goal=0;
             if(Orders.Count>0 && r.Plan=="运面" && Cargo(i)!=null && shift) goal=2;

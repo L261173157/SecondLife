@@ -112,6 +112,7 @@ public sealed partial class World
         var electorate=adults.Where(i=>People[i].Place<CountyPlace).ToArray();
         Deliberate(LocalCouncil,electorate);
         Deliberate(CountyCouncil,adults.Where(i=>People[i].Place==CountyPlace).ToArray());
+        WarTick();
         int supply=electorate.Sum(i=>Math.Max(0,People[i].Meals-3));
         int demand=electorate.Sum(i=>Math.Max(0,3-People[i].Meals));
         Price=Math.Clamp(Price+Math.Sign(demand-supply),1,50);

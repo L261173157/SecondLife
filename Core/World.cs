@@ -29,9 +29,15 @@ public sealed class Resident
     public bool Alive { get; set; } = true;
     public string Plan { get; set; } = "劳作";
     public string Memory { get; set; } = "";
+    // Goods held for sale, and the day a cup of tea was last taken.
+    public Dictionary<string,int> Stock { get; init; }=[];
+    public long LastTea { get; set; }=-1;
+    // The day the council last paid this resident for work relief.
+    public long LastHire { get; set; }=-1;
 }
 
-public record Request(long Id, int Actor, string Kind, string Speech, long Created = 0,long PromiseId=0,Promise[]? Schedule=null,int Speaker=0,int[]? Nearby=null);
+// Plans is filled in by the simulation when a planning request is sent: what this resident could do now.
+public record Request(long Id, int Actor, string Kind, string Speech, long Created = 0,long PromiseId=0,Promise[]? Schedule=null,int Speaker=0,int[]? Nearby=null,IReadOnlyList<string>? Plans=null,IReadOnlyList<string>? Plight=null);
 public record Decision(string Text, string Action = "",Offer? Agreement=null,int Target=-1,Design? Invention=null);
 public interface IBrain
 {
@@ -163,7 +169,8 @@ public sealed partial class World
             if (!actor.Alive) { Queue.Remove(job); Failure = null; continue; }
             dialogueStreak = job.Kind == "对话" ? dialogueStreak + 1 : 0;
             MaxWait = Math.Max(MaxWait, Age(job));
-            running.Add(job, Invoke(brain, job with {Nearby=job.Kind=="规划" ? Enumerable.Range(0,People.Length).Where(i=>Local(i) && People[i].Place==actor.Place).Take(20).ToArray():null,Speaker=Generation,Schedule=Diary.Where(p=>p.Actor==job.Actor && p.Life==Generation).ToArray()}, actor, cycle.Token));
+            running.Add(job, Invoke(brain, job with {Nearby=job.Kind=="规划" ? Enumerable.Range(0,People.Length).Where(i=>Local(i) && People[i].Place==actor.Place).Take(20).ToArray():null,Speaker=Generation,Schedule=Diary.Where(p=>p.Actor==job.Actor && p.Life==Generation).ToArray(),
+                    Plans=job.Kind=="规划"?Offers(job.Actor):null,Plight=job.Kind=="规划"?Plight(job.Actor):null}, actor, cycle.Token));
             if (running[job].IsCompleted) Finish();
             if (Failure != null) break;
         }

@@ -1,6 +1,6 @@
 # SecondLife · 清溪渡口
 
-[获批规划快照](docs/Plan.md)
+[获批规划快照](docs/Plan.md) · [后续开发内容](docs/Next.md) · [继续开发与验收清单](docs/Handoff.md)
 
 [开发进度](docs/Progress.md) · 渡口开发场景，验证固定时钟、居民任务、模型接入和暂停恢复。默认 500 名测试居民有独立状态，按所在街区显示居民，每页最多 100 人。当前采用 Godot 正交三维场景与程序合成音效。美术与长期社会模拟仍在开发，食物、寿命和物价为测试参数。
 
@@ -55,6 +55,8 @@
 
 模型模式设置整数 SL_WORLD_SEED 后启动，每个种子使用独立的 history-种子.db。SL_START_AGE 选择非负起始年龄（默认 18），首次创建时固定。未指定种子时保留原开发场景。已有种子直接读档，中断后使用同一种子继续。
 
+用本机 Qwen2.5-1.5B 实测，一轮创世约一分钟。这个模型要开 `SL_JSON_SCHEMA=1` 才建得成世界：创世的地理、史事、生平请求带上各自的格式，回复取其中第一个完整的 JSON 对象，每段请求至多问三次且每次问法不同。发给模型的上下文一律汉字原样发送。
+
 完整首轮预计 132 次请求（地理、130 期历史、生平），与游玩共享 SL_MAX_REQUESTS，默认 20 次会中途暂停。计费模式另需 SL_GENESIS_LIMIT，按种子跨日累计，与每日上限同时生效。重启可调整额度。远程模型会收到生成的区域、家庭、近期史事、角色个人见闻和最近六轮本人对话。正式付费前请核对价格和预算。
 
 ## 验证
@@ -65,7 +67,9 @@ macOS 可运行 `python3 Tests/GenesisSmoke.py`，使用临时回环 HTTP 模拟
 
 ### 0.3.0 开发包与本机推理
 
-游戏内打开「见闻与账簿」查看议案、本世约定、个人收支和对话。支持 JSON Schema 的 Chat Completions 服务可设置 `SL_JSON_SCHEMA=1` 限定输出结构。默认关闭，Ollama 原生接口不使用此开关。
+游戏内打开「见闻与账簿」查看议案、本世约定、个人收支和对话。支持 JSON Schema 的 Chat Completions 服务可设置 `SL_JSON_SCHEMA=1` 限定输出结构，创世的地理、史事、生平请求也受它约束，并带上字段长度和条数上限。默认关闭，Ollama 原生接口不使用此开关；这些上限只在本机 llama.cpp 上验证过。
+
+公仓归议事会：主事赈济先从公仓放粮；谷贵时按上个贱季的粮价平粜；议事会决议后税吏把公仓的粮卖给邻县；主事也可私粜，渡口的旁人会看见。贫不能葬者和阵亡者由议事会出钱棺敛。木匠锯出的木板、采石人采出的石料归自己，水磨的面粉归磨坊主，可到渡口「卖货」卖给邻县：木板三文、石料两文、面粉三文，各每日十件；封关、交战或邻县闭市时外销一并停。「见闻与账簿」的渡口一行显示公仓存粮、当日卖出的货、库钱和当日工赈人数。
 
 本机 Mac 已准备 .tools 内的 llama.cpp 与 Qwen2.5-1.5B-Instruct Q4_K_M。它们不随游戏发布。下列命令只供开发测试，使用回环地址、临时服务与内存世界，直接请求本机模型，不计入游玩预算。两个参数依次是加速游戏日数和串行问候次数。
 
@@ -82,6 +86,9 @@ SL_LIVE_SECONDS=3600 ./Tests/LocalModel.command 0 0
 ### 0.4.1 验收入口
 
 - `dotnet run --project Tests -- --year` 以合成丰歉和投票验证全年资金、库存、轮换赶集和政权交接。只在独立测试程序中推进时间。
+- `dotnet run --project Tests -- --economy 90` 让 300 人的镇子自行运转 90 天：居民按自身处境定计划，自选主事、商税、建屋、运茶、喝茶、粜粮、卖货和应募，没有强制投票、价格和补货；逐日核对现金守恒，期末核对账本，并打印每 30 天的读数。居民由确定性策略代替模型。
+- `SL_LIVE_MODE=genesis ./Tests/LocalModel.command 123 25` 在已准备本地模型的 Mac 上用真实模型生成百年历史：参数依次是种子和起始年龄，`SL_LIVE_DAYS=2` 让生成的开局镇子再交给模型跑两天。它打印创世耗时、每类请求的时延、借钱和重问的次数、引擎校验结果，不做受控断言。
+- `SL_LIVE_MODE=plans ./Tests/LocalModel.command 20 0` 在已准备本地模型的 Mac 上统计模型自己为居民选了哪些行动：300 人、20 个游戏日、无窗口，逐条打印行动分布、人选、时延和被拒的回答。它只观察模型，不做受控断言。
 - `./Play.command --resolution 1920x1080 --audio-driver Dummy --quit-after 1600 -- --market-test` 使用独立内存世界和固定回复。预热 120 帧后采样 1,200 帧，核对同屏 100 人，检查 MARKET_SAMPLE 及退出状态。导出的游戏也可传入同样参数。
 - 导出后执行 `./Tests/VerifyPackages.command` 比对两个 ZIP 与安装包的游戏文件、版本、macOS 双架构和应用签名。Windows 原生运行仍需在目标机复测。
 
@@ -95,3 +102,13 @@ python3 Tests/AuditHour.py .tools/llm/hour.log .tools/llm/secondary/server.log
 ```
 
 验收脚本核对 60 个分钟采样、1,000 次服务端调用、UTC 与单调计时差，以及相邻完成间隔。10 秒间隔是本次匀速负载的连续性检查阈值。
+
+完整图形客户端的两日长测使用同一本机模型和独立端口，需要一块 1920×1080 的 1× 面板。
+
+```sh
+python3 Tests/AuditGraphics.py --self-test
+SL_LIVE_PORT=18420 caffeinate -dis ./Tests/LocalModel.command --graphics --minute
+SL_LIVE_PORT=18420 caffeinate -dis ./Tests/LocalModel.command --graphics
+```
+
+先跑一分钟预检，通过后再去掉 `--minute` 跑两小时。窗口保持 1920×1080 渲染目标两秒后才开始计时，有非主屏时置顶显示在非主屏的一角，可以拖动；屏幕最大缩放为 1× 时改用原生全屏，例如合盖只用外接屏，此时占用整屏。运行期间保持窗口可见，被遮挡或切到其他桌面时 Godot 停止绘制，长测判定失败。脚本自建 `.tools/graphics.*` 证据目录并自动审计，未完成或审计失败返回非零。说明见 [Handoff.md](docs/Handoff.md)。

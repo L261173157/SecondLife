@@ -1,0 +1,69 @@
+SOAK_SCREEN index=0 size=(3840, 2160) points=(1920, 1080) scale=1 usable=3840x1920+3024+60
+SOAK_SCREEN index=1 size=(3024, 1964) points=(1512, 982) scale=2 usable=3024x1898+0+66
+SOAK_START seconds=7200 audio=CoreAudio target=(1920, 1080) mode=windowed screen=0 max_scale=2 billing=off slots=8
+SOAK_DISPLAY phase=init mode=Windowed screen=0/2 screen=(3840, 2160) panel=(1920, 1080) scale=1 usable=3840x1920+3024+60 display=(1920, 1080) points=(960, 540) visible=(1120, 700) stretch=1.543 content=1/CanvasItems/Keep/1120x700 frames=0
+SOAK_DISPLAY phase=change mode=Windowed screen=0/2 screen=(3840, 2160) panel=(1920, 1080) scale=1 usable=3840x1920+3024+60 display=(1920, 1080) points=(960, 540) visible=(1120, 700) stretch=1.543 content=1/CanvasItems/Keep/1120x700 frames=0
+SOAK_DISPLAY phase=first-draw mode=Windowed screen=0/2 screen=(3840, 2160) panel=(1920, 1080) scale=1 usable=3840x1920+3024+60 display=(1920, 1080) points=(960, 540) visible=(1120, 700) stretch=1.543 content=1/CanvasItems/Keep/1120x700 frames=0
+SOAK_DISPLAY phase=ready mode=Windowed screen=0/2 screen=(3840, 2160) panel=(1920, 1080) scale=1 usable=3840x1920+3024+60 display=(1920, 1080) points=(960, 540) visible=(1120, 700) stretch=1.543 content=1/CanvasItems/Keep/1120x700 frames=112 viewport=(1728, 1080)
+SOAK minute=1 utc=59.98 active=59.98 second=60 count=16 pending=0 running=0 overdue=0 frames=3597 draws=3598 p95=17.96 max=50.14 mib=415
+SOAK minute=2 utc=119.98 active=119.98 second=120 count=33 pending=0 running=0 overdue=0 frames=3600 draws=7198 p95=17.88 max=27.35 mib=422
+SOAK minute=3 utc=179.98 active=179.98 second=180 count=49 pending=1 running=1 overdue=0 frames=3600 draws=10798 p95=17.90 max=20.77 mib=426
+SOAK minute=4 utc=239.98 active=239.98 second=240 count=66 pending=0 running=0 overdue=0 frames=3600 draws=14398 p95=17.92 max=36.37 mib=429
+SOAK minute=5 utc=299.99 active=299.99 second=300 count=83 pending=0 running=0 overdue=0 frames=3601 draws=17999 p95=17.91 max=25.57 mib=429
+SOAK minute=6 utc=360.00 active=360.00 second=360 count=99 pending=1 running=1 overdue=0 frames=3600 draws=21599 p95=17.84 max=21.19 mib=430
+SOAK minute=7 utc=419.99 active=419.99 second=420 count=116 pending=0 running=0 overdue=0 frames=3600 draws=25199 p95=17.88 max=18.91 mib=427
+SOAK minute=8 utc=480.00 active=480.00 second=480 count=133 pending=0 running=0 overdue=0 frames=3601 draws=28800 p95=17.91 max=26.08 mib=428
+SOAK minute=9 utc=540.00 active=540.00 second=540 count=149 pending=1 running=1 overdue=0 frames=3600 draws=32400 p95=17.86 max=18.78 mib=428
+SOAK minute=10 utc=600.00 active=600.00 second=600 count=166 pending=0 running=0 overdue=0 frames=3600 draws=36000 p95=17.86 max=22.97 mib=410
+SOAK minute=11 utc=660.00 active=660.00 second=660 count=183 pending=0 running=0 overdue=0 frames=3600 draws=39600 p95=17.84 max=22.58 mib=276
+SOAK minute=12 utc=720.00 active=719.99 second=720 count=199 pending=1 running=1 overdue=0 frames=3600 draws=43200 p95=17.84 max=22.50 mib=274
+SOAK minute=13 utc=779.99 active=779.99 second=780 count=216 pending=0 running=0 overdue=0 frames=3600 draws=46800 p95=17.92 max=25.42 mib=275
+SOAK minute=14 utc=839.99 active=839.99 second=840 count=233 pending=0 running=0 overdue=0 frames=3600 draws=50400 p95=17.88 max=32.54 mib=275
+SOAK minute=15 utc=900.01 active=900.00 second=900 count=249 pending=1 running=1 overdue=0 frames=3601 draws=54001 p95=17.87 max=22.00 mib=275
+SOAK minute=16 utc=960.01 active=960.00 second=960 count=266 pending=0 running=0 overdue=0 frames=3600 draws=57601 p95=17.90 max=22.63 mib=277
+SOAK minute=17 utc=1020.00 active=1020.00 second=1020 count=283 pending=0 running=0 overdue=0 frames=3600 draws=61201 p95=17.86 max=22.30 mib=276
+SOAK minute=18 utc=1080.00 active=1079.99 second=1080 count=299 pending=1 running=1 overdue=0 frames=3600 draws=64801 p95=17.71 max=24.82 mib=276
+SOAK minute=19 utc=1140.00 active=1139.99 second=1140 count=316 pending=0 running=0 overdue=0 frames=3600 draws=68401 p95=17.43 max=24.25 mib=274
+SOAK minute=20 utc=1200.00 active=1199.99 second=1200 count=333 pending=0 running=0 overdue=0 frames=3600 draws=72001 p95=17.44 max=24.32 mib=273
+SOAK minute=21 utc=1259.99 active=1259.99 second=1260 count=349 pending=1 running=1 overdue=0 frames=3600 draws=75601 p95=17.39 max=24.33 mib=274
+SOAK minute=22 utc=1320.01 active=1320.00 second=1320 count=366 pending=0 running=0 overdue=0 frames=3601 draws=79202 p95=17.47 max=24.41 mib=277
+SOAK minute=23 utc=1380.01 active=1380.00 second=1380 count=383 pending=0 running=0 overdue=0 frames=3600 draws=82802 p95=17.39 max=24.33 mib=276
+SOAK minute=24 utc=1440.01 active=1440.00 second=1440 count=399 pending=1 running=1 overdue=0 frames=3600 draws=86402 p95=17.45 max=24.77 mib=275
+SOAK minute=25 utc=1500.01 active=1500.00 second=1500 count=416 pending=0 running=0 overdue=0 frames=3600 draws=90002 p95=17.41 max=24.42 mib=276
+SOAK minute=26 utc=1560.01 active=1560.00 second=1560 count=433 pending=0 running=0 overdue=0 frames=3600 draws=93602 p95=17.42 max=24.74 mib=275
+SOAK minute=27 utc=1620.00 active=1619.99 second=1620 count=449 pending=1 running=1 overdue=0 frames=3600 draws=97202 p95=17.36 max=23.86 mib=276
+SOAK minute=28 utc=1680.00 active=1679.99 second=1680 count=466 pending=0 running=0 overdue=0 frames=3600 draws=100802 p95=17.41 max=25.06 mib=275
+SOAK minute=29 utc=1740.01 active=1740.00 second=1740 count=483 pending=0 running=0 overdue=0 frames=3601 draws=104403 p95=17.45 max=24.08 mib=274
+SOAK minute=30 utc=1800.01 active=1800.00 second=1800 count=499 pending=1 running=1 overdue=0 frames=3600 draws=108003 p95=17.40 max=24.66 mib=275
+SOAK minute=31 utc=1860.01 active=1860.00 second=1860 count=516 pending=0 running=0 overdue=0 frames=3600 draws=111603 p95=17.37 max=24.88 mib=275
+SOAK minute=32 utc=1920.01 active=1919.99 second=1920 count=533 pending=0 running=0 overdue=0 frames=3600 draws=115203 p95=17.38 max=26.30 mib=276
+SOAK minute=33 utc=1980.00 active=1979.99 second=1980 count=549 pending=1 running=1 overdue=0 frames=3600 draws=118803 p95=17.30 max=23.96 mib=276
+SOAK minute=34 utc=2040.00 active=2039.99 second=2040 count=566 pending=0 running=0 overdue=0 frames=3600 draws=122403 p95=17.37 max=26.49 mib=275
+SOAK minute=35 utc=2100.01 active=2099.99 second=2100 count=583 pending=0 running=0 overdue=0 frames=3600 draws=126003 p95=17.40 max=23.25 mib=275
+SOAK minute=36 utc=2160.01 active=2160.00 second=2160 count=599 pending=1 running=1 overdue=0 frames=3601 draws=129604 p95=17.41 max=23.91 mib=276
+SOAK minute=37 utc=2220.01 active=2220.00 second=2220 count=616 pending=0 running=0 overdue=0 frames=3600 draws=133204 p95=17.44 max=25.47 mib=276
+SOAK minute=38 utc=2280.01 active=2280.00 second=2280 count=633 pending=0 running=0 overdue=0 frames=3600 draws=136804 p95=17.37 max=23.96 mib=276
+SOAK minute=39 utc=2340.01 active=2339.99 second=2340 count=649 pending=1 running=1 overdue=0 frames=3600 draws=140404 p95=17.43 max=23.95 mib=276
+SOAK minute=40 utc=2400.01 active=2399.99 second=2400 count=666 pending=0 running=0 overdue=0 frames=3600 draws=144004 p95=17.47 max=24.32 mib=276
+SOAK minute=41 utc=2460.01 active=2459.99 second=2460 count=683 pending=0 running=0 overdue=0 frames=3600 draws=147604 p95=17.35 max=23.91 mib=276
+SOAK minute=42 utc=2520.01 active=2519.99 second=2520 count=699 pending=1 running=1 overdue=0 frames=3600 draws=151204 p95=17.46 max=23.70 mib=273
+SOAK minute=43 utc=2580.02 active=2580.00 second=2580 count=716 pending=0 running=0 overdue=0 frames=3601 draws=154805 p95=17.38 max=23.74 mib=274
+SOAK minute=44 utc=2640.02 active=2640.00 second=2640 count=733 pending=0 running=0 overdue=0 frames=3600 draws=158405 p95=17.45 max=24.55 mib=253
+SOAK minute=45 utc=2700.02 active=2700.00 second=2700 count=749 pending=1 running=1 overdue=0 frames=3600 draws=162005 p95=17.42 max=23.39 mib=224
+SOAK minute=46 utc=2760.02 active=2759.99 second=2760 count=766 pending=0 running=0 overdue=0 frames=3600 draws=165605 p95=17.89 max=23.11 mib=215
+SOAK minute=47 utc=2820.02 active=2819.99 second=2820 count=783 pending=0 running=0 overdue=0 frames=3600 draws=169205 p95=17.84 max=22.32 mib=215
+SOAK minute=48 utc=2880.01 active=2879.99 second=2880 count=799 pending=1 running=1 overdue=0 frames=3600 draws=172805 p95=17.87 max=22.76 mib=216
+SOAK minute=49 utc=2940.01 active=2939.99 second=2940 count=816 pending=0 running=0 overdue=0 frames=3600 draws=176405 p95=17.83 max=24.50 mib=218
+SOAK minute=50 utc=3000.02 active=3000.00 second=3000 count=833 pending=0 running=0 overdue=0 frames=3601 draws=180006 p95=17.83 max=26.19 mib=220
+SOAK minute=51 utc=3060.02 active=3060.00 second=3060 count=849 pending=1 running=1 overdue=0 frames=3600 draws=183606 p95=17.83 max=21.70 mib=215
+SOAK minute=52 utc=3120.02 active=3120.00 second=3120 count=866 pending=0 running=0 overdue=0 frames=3600 draws=187206 p95=17.84 max=21.25 mib=212
+SOAK minute=53 utc=3180.02 active=3180.00 second=3180 count=883 pending=0 running=0 overdue=0 frames=3600 draws=190806 p95=17.89 max=34.14 mib=211
+SOAK minute=54 utc=3240.02 active=3239.99 second=3240 count=899 pending=1 running=1 overdue=0 frames=3600 draws=194406 p95=17.87 max=21.66 mib=212
+SOAK minute=55 utc=3300.01 active=3299.99 second=3300 count=916 pending=0 running=0 overdue=0 frames=3600 draws=198006 p95=17.83 max=24.52 mib=214
+SOAK_SLOW second=3344 ms=272 pending=0
+SOAK_FOCUS in=True second=3359 active=3359.50
+SOAK_SLOW second=3359 ms=161 pending=0
+SOAK minute=56 utc=3360.10 active=3360.08 second=3360 count=933 pending=0 running=0 overdue=0 frames=3576 draws=201582 p95=17.81 max=272.02 mib=165
+SOAK_FOCUS in=False second=3361 active=3361.93
+SOAK_FOCUS in=True second=3365 active=3365.28
+SOAK_CLOSE second=3368

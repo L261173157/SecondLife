@@ -1,0 +1,64 @@
+# 真实模型创世，2026-12-22，Apple M5，Qwen2.5-1.5B-Instruct Q4_K_M，本机 llama.cpp（--temp 0.2，创世请求自带温度 0.8），8 路，无窗口
+# 命令：SL_LIVE_MODE=genesis SL_LIVE_DAYS=0 caffeinate -is ./Tests/LocalModel.command 123 25   （A）
+#       SL_LIVE_MODE=genesis SL_LIVE_DAYS=0 caffeinate -is ./Tests/LocalModel.command 7 30    （B）
+#       SL_LIVE_MODE=genesis SL_LIVE_DAYS=2 caffeinate -is ./Tests/LocalModel.command 123 25   （D，创世后交给模型跑两天）
+# 脚本为创世默认导出 SL_JSON_SCHEMA=1。同一种子两次运行得到的镇子并不相同：创世靠采样，读档一致靠逐期存档。
+# 同日对照，未入文件：不开 SL_JSON_SCHEMA 时 130 期史事可过，最后「生平」三次都把输入原样抄回，创世中断于第 142 次请求。
+# 地理与生平的回答是多行 JSON，未收入本文件；营生分布见 GENESIS_TOWN，借钱与重问见 GENESIS_STORIES。
+##### A 种子 123，25 岁
+GENESIS_READY seed=123 age=25 residents=438 families=125 events=130 transfers=462 debts=6 marriages=163 elapsed=56s
+GENESIS_CHECKS transfers=True workshops=True playerParent=607 knowledge=True
+GENESIS_TOWN children=94 withCoin=125 cashMin=0 cashMid=0 cashMax=1110 knowledge=2 mostKnown=5 trades=孩童94,木工91,铁匠86,酿酒84,糖匠83
+GENESIS_CALLS 132
+GENESIS_LATENCY 地理 n=1 p50=907 p95=907 max=907 ms prompt=166 output=83 tokens
+GENESIS_LATENCY 生平 n=1 p50=1024 p95=1024 max=1024 ms prompt=193 output=95 tokens
+GENESIS_LATENCY 史事 n=130 p50=391 p95=607 max=771 ms prompt=131 output=38 tokens
+GENESIS_STORIES n=130 loans=6 lent=370 repaid=10 wrongFamily=4 overLimit=0 unparsed=0 distinct=183 longest=41
+GENESIS_SAMPLE 家103 借10 还10 邻户借了10文，向邻户还了10文。
+GENESIS_SAMPLE 家13 借50 还0 18年，铁匠家向邻家借了50文。，铁匠家将50文借给邻家，希望能尽快归还。
+GENESIS_SAMPLE 家67 借100 还0 邻居借款100文，以修复酿酒设备，邻居说会尽快归还
+GENESIS_SAMPLE 家49 借100 还0 江市50号铁匠借了江市51号宋氏100文，宋氏向江市51号借了100文，以备家中急需。
+GENESIS_SAMPLE 家67 借10 还0 邻户江市68号借了江市67号10文，江市67号向邻户江市68号借了10文
+GENESIS_SAMPLE 家120 借100 还0 邻居需要借钱，邻居表示感谢并表示会尽快还钱
+
+##### B 种子 7，30 岁
+GENESIS_READY seed=7 age=30 residents=343 families=100 events=130 transfers=373 debts=12 marriages=131 elapsed=59s
+GENESIS_CHECKS transfers=True workshops=True playerParent=474 knowledge=True
+GENESIS_TOWN children=62 withCoin=100 cashMin=0 cashMid=0 cashMax=10110 knowledge=2 mostKnown=6 trades=孩童62,木匠26,糖匠23,窑工23,盐贩22,船家22,铁匠22,茶商22
+GENESIS_CALLS 133
+GENESIS_LATENCY 地理 n=1 p50=1728 p95=1728 max=1728 ms prompt=164 output=167 tokens
+GENESIS_LATENCY 生平 n=1 p50=838 p95=838 max=838 ms prompt=224 output=76 tokens
+GENESIS_LATENCY 史事 n=131 p50=406 p95=608 max=664 ms prompt=132 output=39 tokens
+GENESIS_STORIES n=131 loans=13 lent=591 repaid=35 wrongFamily=8 overLimit=2 unparsed=0 distinct=211 longest=49
+GENESIS_SAMPLE 家25 借50 还20 邻居因急事借钱，我借了50文，借钱归还，已还20文。
+GENESIS_SAMPLE 家78 借100 还0 歉收导致船只无法出海，船只商无法按时偿还贷款，商人们开始四处借贷，以应对歉收带来的损失
+GENESIS_SAMPLE 家39 借50 还0 长街40号的船家向邻户借钱，金额为50文。，长街40号的船家向邻居借了50文，用于购买生活必需品。
+GENESIS_SAMPLE 家25 借30 还0 邻居请求借钱，渡口25号应允借30文，渡口25号答应借钱30文给渡口26号。
+GENESIS_SAMPLE 家95 借50 还0 邻居借钱，向邻居借了50文
+GENESIS_SAMPLE 家11 借50 还0 借贷，借钱50文
+
+##### D 种子 123，25 岁，开局两天
+GENESIS_READY seed=123 age=25 residents=403 families=115 events=130 transfers=425 debts=9 marriages=151 elapsed=56s
+GENESIS_CHECKS transfers=True workshops=True playerParent=548 knowledge=True
+GENESIS_TOWN children=86 withCoin=115 cashMin=0 cashMid=0 cashMax=1100 knowledge=2 mostKnown=6 trades=孩童86,船家83,茶商81,木匠78,陶工75
+GENESIS_CALLS 132
+GENESIS_LATENCY 地理 n=1 p50=868 p95=868 max=868 ms prompt=166 output=84 tokens
+GENESIS_LATENCY 生平 n=1 p50=955 p95=955 max=955 ms prompt=195 output=88 tokens
+GENESIS_LATENCY 史事 n=130 p50=389 p95=621 max=1031 ms prompt=131 output=39 tokens
+GENESIS_STORIES n=130 loans=9 lent=472 repaid=0 wrongFamily=5 overLimit=2 unparsed=0 distinct=180 longest=60
+GENESIS_SAMPLE 家45 借10 还0 邻居急需用钱，请求借款，东家借了10文钱给邻居，邻居承诺尽快归还。
+GENESIS_SAMPLE 家94 借10 还0 邻居借钱，邻居借钱
+GENESIS_SAMPLE 家12 借50 还0 借钱，借了50文
+GENESIS_SAMPLE 家61 借100 还0 邻居借钱，渡口镇上的茶商东街62号，因急需购买茶叶，向邻居借款100文。，东街62号向邻居借了100文，承诺尽快归还，以缓解资金紧张的困境。
+GENESIS_SAMPLE 家45 借100 还0 东街45号东家因急需一笔钱，向东街46号东家借钱，东家同意借钱100文，但要东街46号东家在一个月内还清。，东街46号东家答应借钱，但表示自己手头暂时不宽裕，只能暂时延期还款，承诺会在一个月内还清。
+GENESIS_SAMPLE 家90 借1 还0 歉收，歉收导致家庭经济困难，他向邻居借款
+day=1 第 2 日  00时00分 plans=806 alive=403 fund=0 meals=3/5/6 elapsed=242s
+day=2 第 3 日  00时00分 plans=1612 alive=403 fund=0 meals=0/6/7 elapsed=444s
+REJECTED 0
+LATENCY 反思 n=806 p50=1377 p95=2376 max=3377 ms
+LATENCY 规划 n=806 p50=1884 p95=3678 max=4828 ms
+ACTION 劳作 n=660 cash=186 meals=5.0 trades=孩童172,茶商162,木匠156,陶工150,船家20
+ACTION 运货 n=146 cash=287 meals=5.0 trades=船家146
+PLANS 806
+DONE n=403 days=2 tasks=1612 elapsed=443.8s
+

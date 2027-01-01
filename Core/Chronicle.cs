@@ -1,5 +1,20 @@
 namespace SecondLife;
 
+// How many characters a text field may run to. It is told to a server that takes a shape, so that a reply
+// which begins to repeat is cut off inside its field instead of losing its closing brace at the length cap.
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]
+public sealed class LimitAttribute(int characters):Attribute
+{
+    public int Characters { get; }=characters;
+}
+// How few and how many entries a list field may hold, told the same way.
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]
+public sealed class CountAttribute(int least,int most):Attribute
+{
+    public int Least { get; }=least;
+    public int Most { get; }=most;
+}
+
 public record Observation(int Event, int Day, string Kind, int Source, string Text);
 public record Citizen(int Id, int Family, string Name, int Born, int Parent, int Lifespan)
 {
@@ -9,9 +24,9 @@ public record Citizen(int Id, int Family, string Name, int Born, int Parent, int
 public record Household(int Id, string Home, string Trade, int Owner, int Coins);
 public record Workshop(int Family,string Address,string Trade,int Opened,int Operator);
 public record Succession(int Day, int Family, int From, int To, int Coins);
-public record Episode(string Event, string Response, int Family, int Loan, int Repayment);
-public record Region(string Terrain, string Street, string County, string Route, string Product,
-    string[] Trades, int Families, int Wealth);
+public record Episode([Limit(60)] string Event,[Limit(60)] string Response,int Family,int Loan,int Repayment);
+public record Region([Limit(12)] string Terrain,[Limit(12)] string Street,[Limit(12)] string County,
+    [Limit(12)] string Route,[Limit(12)] string Product,[Count(4,20)] string[] Trades,int Families,int Wealth);
 public record Debt(int Day, int Borrower, int Lender, int Principal, int Paid);
 public record Entry(int Day, Episode Story, int Actor);
 
@@ -33,10 +48,8 @@ public sealed partial class Chronicle
 
     public void Found(Region map, int seed)
     {
-        if (Region != null || map.Families is <100 or >125 || map.Wealth is <100 or >10000 ||
-            map.Trades is not {Length: >= 4 and <= 20} || map.Trades.Any(Invalid) ||
-            new[]{map.Terrain,map.Street,map.County,map.Route,map.Product}.Any(Invalid))
-            throw new InvalidDataException("地理与户籍配置无效");
+        map=map with {Trades=map.Trades.Distinct().ToArray()};
+        if (Region != null || !Sound(map)) throw new InvalidDataException("地理与户籍配置无效");
         Region = map;
         PlayerFamily=new Random(seed).Next(map.Families);
         var rng = new Random(seed);
@@ -120,6 +133,11 @@ public sealed partial class Chronicle
         witness.Knowledge.Add(new(id,day,"目击",witness.Id,sight));
         Head(a+3).Knowledge.Add(new(id,day,"转述",witness.Id,sight));
     }
+
+    // Whether a map can be founded: the ranges the town is built on, and no trade named twice.
+    public static bool Sound(Region map)=>map.Families is >=100 and <=125 && map.Wealth is >=100 and <=10000 &&
+        map.Trades.Distinct().ToArray() is {Length: >=4 and <=20} && map.Trades.All(t=>!Invalid(t)) &&
+        new[]{map.Terrain,map.Street,map.County,map.Route,map.Product}.All(t=>!Invalid(t));
 
     public void Verify(int day)
     {
